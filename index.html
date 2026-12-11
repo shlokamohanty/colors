@@ -5,12 +5,14 @@
   </head>
   
   <body>
-    <py-script>
+    <py-config>
       packages = ["numpy", "scikit-learn", "simpleneighbors"]
       [[fetch]]
       files = ["xkcd.json"]
+    </py-config>
 
-      import json
+      <py-script>
+import json
 import random
 import numpy as np
 from simpleneighbors import SimpleNeighbors
@@ -19,8 +21,8 @@ from simpleneighbors import SimpleNeighbors
 color_data = json.loads(open("xkcd.json").read())
 
 def hex_to_int(s):
-    s = s.lstrip("#")
-    return np.array([int(s[:2], 16), int(s[2:4], 16), int(s[4:6], 16)])
+  s = s.lstrip("#")
+  return np.array([int(s[:2], 16), int(s[2:4], 16), int(s[4:6], 16)])
 
 colors = dict()
 for item in color_data['colors']:
