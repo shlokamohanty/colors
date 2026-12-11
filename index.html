@@ -6,12 +6,17 @@
   
   <body>
     <py-script>
-      import random
+      packages = ["numpy", "scikit-learn", "simpleneighbors"]
+      [[fetch]]
+      files = ["xkcd.json"]
+
+      import json
+import random
 import numpy as np
 from simpleneighbors import SimpleNeighbors
 
 # from: https://github.com/aparrish/rwet/blob/master/approaches-to-vector-semantics.ipynb
-color_data = json.loads(open("../xkcd.json").read())
+color_data = json.loads(open("xkcd.json").read())
 
 def hex_to_int(s):
     s = s.lstrip("#")
@@ -27,15 +32,14 @@ for name, vec in colors.items():
 color_lookup.build()
 
 def is_word(text):
-    if type(text) == str and len(text) > 0 and text.isalpha():
-        return True
-    else:
-        return False
+    return isinstance(text, str) and len(text) > 0 and text.replace(" ", "").replace("/", "").isalpha()
+
+
 
 # https://www.w3schools.com/python/python_user_input.asp
 
 print("what’s a color that you’re thinking of?")
-color = input().strip().lower()
+color = " ".join(input().strip().lower().split())
 
 def saturation(color):
     return (colors[color].max() - colors[color].min()) / max(colors[color].max(), 1)  # in the case that it is black [0, 0, 0]
@@ -44,8 +48,8 @@ def flat_to_bright(color_names):
     sorted_color_names = sorted(color_names, key=saturation)
     return sorted_color_names
 
-def warmth(color_names):
-    red, green, blue = colors[color]
+def warmth(name):
+    red, green, blue = colors[name]
     return (red - blue) / 255
 
 def cool_to_warm(color_names):
@@ -78,7 +82,7 @@ if is_word(color):
         pace = ["hurrying", "hastening", "dashing", "sprinting", "racing", "scuttling", "slowing", "delaying", "dawdling", "stalling", "retreating"]
         pace_pick = random.choice(pace)
 
-        if color_pick == "flat":
+        if color_pick == "bright":
             sentences = [f"\n\ni took {action_pick} down the road today. the skies were {main_color_names[-1]}. \nsometimes, i don’t know if i can see the {opposite_color_names[-1]} in the sky. \nsometimes when the sky is {complementary_color_names[-2]}, it hurts my eye; but i like it when it’s a warmer shade of {complementary_color_names[-3]}.", 
                 f"\n\ni took {action_pick} down the road today — {pace_pick} across the crosswalk; i thought about how {main_color_names[-2]} echoed across time. \nthere’s a deciduous tree, and it has {complementary_color_names[-1]} leaves whenever i look up while walking. \ni saw a {opposite_color_names[-1]} plate on the concrete; it’s been a rather strange day.",
                  f"\n\ni took {action_pick} down the road today — i thought of {main_color_names[-1]} because of the train. \ni have a scarf that people like — it’s {averaged_color_names[-2]}. \nsometimes the floor has {complementary_color_names[-3]} specks; well sometimes they are {opposite_color_names[-2]} too."]
@@ -108,7 +112,7 @@ if is_word(color):
         color_shade = ["warm", "cool"]
         color_shade_pick = random.choice(color_shade)
 
-        if color_pick == "warm":
+        if color_shade_pick == "warm":
             sentences = [f"\n\nwhile taking the elevator, the sun came through, and i noticed the {offset_main_color_names[-1]} in the rainbow that formed against the railing. \nit made me think of the time my friend and i watched {offset_complementary_color_names[-2]} clouds dance. \nthey asked me why I looked tired then, and i told them that i felt {offset_averaged_color_names[-1]}.",  
                          f"\n\nwhen i was having {offset_averaged_color_names[-2]} tea, i saw {offset_opposite_color_names[-1]}, and so i realised that the cup had leftover soap. \ni gazed at the {offset_complementary_color_names[-3]} ceiling, thinking curiously in {offset_averaged_color_names[-3]} that it’s about time I took a snooze.", 
                          f"\n\ni think that when i see the city from afar, it’ll be {offset_main_color_names[-1]}. sometimes, i think about how the universe is getting colder — with the sky becoming absurdly {offset_averaged_color_names[-1]}, blanketed with fewer starry punches of {offset_opposite_color_names[-1]}."]
@@ -122,7 +126,9 @@ if is_word(color):
             print(pick)
             
 else:
-    print("letters only, please.")
+    print("letters and spaces only, please.")
+
+      
     </py-script>
   </body>
 </HTML>
